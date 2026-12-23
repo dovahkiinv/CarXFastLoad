@@ -1,6 +1,10 @@
+<p align="center">
+  <img src="logo.png" alt="CarXFastLoad Logo" width="160" />
+</p>
+
 # CarXFastLoad
 
-**KSL mod (plus optional early KSL Extension) that speeds up scene loading, reduces micro-stutters, and removes Unity 6 VFX log spam in CarX Drift Racing Online (DRO1) (Unity `6000.3.x`).**
+**KSL mod (plus optional early KSL Extension) that speeds up scene loading, reduces micro-stutters, and removes Unity 6 VFX log spam in CarX Drift Racing Online (Unity `6000.3.x`).**
 
 [English](#-english) | [Polski](#-polski)
 
@@ -17,8 +21,9 @@
   - `streamingMipmapsMaxFileIORequests`: `1024` → up to `8192`
   - `streamingMipmapsRenderersPerFrame`: `512` → up to `4096`
   - `GarbageCollector.incrementalTimeSliceNanoseconds`: `3 ms` → up to `20 ms` during load (`3 ms` in gameplay)
-- **Automatic VRAM presets (`Auto` by default):** detects `SystemInfo.graphicsMemorySize` on first launch and picks `6 GB`, `8 GB`, `10 GB`, or `12 GB+` (changeable anytime in `F4 → CarXFastLoad`).
-- **Safe `Resources.UnloadUnusedAssets()` & `GC.Collect()` throttling:** skips redundant cleanups between quick garage ↔ track transitions (with a `2.5 GB` managed-heap safety cap). Reuses a **real completed Unity `AsyncOperation`** instead of returning `null`, avoiding `NullReferenceException` errors in callers such as `Kino [Parts]`.
+- **Automatic VRAM + RAM presets (`Auto` by default):** detects `SystemInfo.graphicsMemorySize` (`6 / 8 / 10 / 12 GB+`) and `SystemInfo.systemMemorySize` (`4 / 8 / 12 / 16 / 20–24 / 32 GB+`) on first launch so low-RAM PCs stay safe while high-RAM PCs keep assets cached longer.
+- **`runInBackground` during loading:** temporarily sets `Application.runInBackground = true` during scene loads so `Alt-Tab` does not throttle loading, then restores the original value.
+- **Safe `Resources.UnloadUnusedAssets()` & `GC.Collect()` throttling:** skips redundant cleanups between quick garage ↔ track transitions (using the auto-scaled Mono heap safety cap). Reuses a **real completed Unity `AsyncOperation`** instead of returning `null`, avoiding `NullReferenceException` errors in callers such as `Kino [Parts]`.
 - **Startup skip:** calls `SplashScreen.Stop(StopImmediate)` and stops `Start`-scene intro `VideoPlayer` instances during the first 20 seconds.
 - **Unity 6 VFX spam guard (`20` Harmony guards):** prevents `Value of name '__flame_*' was not found` error spam from older Unity 2023 VFX graphs on `VisualEffect` and `VFXEventAttribute` (`Set*`/`Get*` guarded with `Has*`).
 - **Real load-time telemetry:** writes exact transition timings to `kino/config/CarXFastLoad/fastload.log` and displays the latest entries in `F4 → CarXFastLoad`.
@@ -53,7 +58,16 @@ Measured on Windows 11, **RTX 4070 SUPER (12 GB VRAM)**, SATA SSD (`D:`), CarX `
 | **`10 GB`** | `384 MB` | `24 / 6 ms` | `6144 / 3072` | `16 ms` | `450 s` |
 | **`12 GB+`** | `512 MB` | `32 / 6 ms` | `8192 / 4096` | `20 ms` | `600 s` |
 
-On first launch (when `config.txt` does not exist yet), **`Auto`** detects the GPU VRAM and selects the matching preset automatically.
+On first launch (when `config.txt` does not exist yet), **`Auto`** detects both GPU VRAM and system RAM and selects the matching safe profile automatically:
+
+| System RAM | Managed Heap Cap | Max Unload Cooldown | Max GC Cooldown |
+|---|---:|---:|---:|
+| **`4 GB-`** | `1024 MB` (`1.0 GB`) | `60 s` | `30 s` |
+| **`8 GB`** | `1536 MB` (`1.5 GB`) | `120 s` | `45 s` |
+| **`12 GB`** | `1792 MB` (`1.75 GB`) | `180 s` | `45 s` |
+| **`16 GB`** | `2048 MB` (`2.0 GB`) | `300 s` | `60 s` |
+| **`20–24 GB`** | `2816 MB` (`2.75 GB`) | `450 s` | `60 s` |
+| **`32 GB+`** | `3584 MB` (`3.5 GB`) | `600 s` | `60 s` |
 
 ---
 
@@ -104,7 +118,21 @@ Adding the game folder to exclusions significantly reduces scanning overhead dur
 
 ---
 
-### Notes
+### Building from Source
+1. Requirements: .NET SDK (targets `net472`), CarX Drift Racing Online installed, KSL API (`KSL.API.dll`, `0Harmony.dll` from your KSL dev folder `kino\dev\API`), and `maykr.exe` with your own `.kmc` key.
+2. Build:
+   ```powershell
+   dotnet build CarXFastLoad.csproj -c Release -p:GameDir="D:\SteamLibrary\steamapps\common\CarX Drift Racing Online"
+   ```
+3. Pack using your own KSL Maykr key (`*.kmc` — **never share or commit your `.kmc` key!**):
+   ```powershell
+   & "<CarX Folder>\kino\dev\maykr.exe" -c "<CarX Folder>\kino\dev\CarXFastLoad_maykr.kmc" -i "build\Release\CarXFastLoad.dll" -o "<CarX Folder>\kino\mods"
+   ```
+
+---
+
+### Notes & Credits
+- Built for [KSL](https://github.com/trbflxr/ksl) / [Kino](https://github.com/trbflxr/kino) by **trbflxr**.
 - Does **not** raise average FPS on track directly — it focuses on **loading times**, **texture upload speed**, **eliminating log spam**, and **reducing GC/unload micro-stutters**.
 - Does **not** modify any game files on disk.
 
@@ -121,8 +149,9 @@ Adding the game folder to exclusions significantly reduces scanning overhead dur
   - `streamingMipmapsMaxFileIORequests`: `1024` → do `8192`
   - `streamingMipmapsRenderersPerFrame`: `512` → do `4096`
   - `GarbageCollector.incrementalTimeSliceNanoseconds`: `3 ms` → do `20 ms` podczas ładowania (`3 ms` w trakcie jazdy)
-- **Automatyczne presety VRAM (domyślnie `Auto`):** przy pierwszym uruchomieniu sam wykrywa pamięć karty graficznej (`SystemInfo.graphicsMemorySize`) i dobiera preset `6 GB`, `8 GB`, `10 GB` lub `12 GB+` (można zmienić w `F4 → CarXFastLoad`).
-- **Bezpieczne ograniczanie `Resources.UnloadUnusedAssets()` i `GC.Collect()`:** pomija zbędne czyszczenie przy szybkim przełączaniu garaż ↔ mapa (z bezpiecznikiem pamięci `2.5 GB`). Zwraca **prawdziwy ukończony `AsyncOperation`** zamiast `null`, dzięki czemu eliminuje błędy `NullReferenceException` (np. w `kino [Parts]`).
+- **Automatyczne presety VRAM + RAM (domyślnie `Auto`):** przy pierwszym uruchomieniu wykrywa `SystemInfo.graphicsMemorySize` (`6 / 8 / 10 / 12 GB+`) oraz `SystemInfo.systemMemorySize` (`4 / 8 / 12 / 16 / 20–24 / 32 GB+`), żeby słabsze PC z małym RAM-em i otwartym Chrome/Discord były bezpieczne, a mocne trzymały assety dłużej w pamięci.
+- **`runInBackground` podczas ładowania:** tymczasowo włącza `Application.runInBackground = true` w trakcie wczytywania sceny, żeby `Alt-Tab` nie zwalniał ładowania, a potem przywraca pierwotną wartość.
+- **Bezpieczne ograniczanie `Resources.UnloadUnusedAssets()` i `GC.Collect()`:** pomija zbędne czyszczenie przy szybkim przełączaniu garaż ↔ mapa (z automatycznym bezpiecznikiem pamięci Mono). Zwraca **prawdziwy ukończony `AsyncOperation`** zamiast `null`, dzięki czemu eliminuje błędy `NullReferenceException` (np. w `kino [Parts]`).
 - **Pomijanie startu:** wywołuje `SplashScreen.Stop(StopImmediate)` i zatrzymuje wideo intro `VideoPlayer` w scenie `Start` (pierwsze 20 s).
 - **Guard na spam VFX w Unity 6 (`20` patchów Harmony):** wycina błędy `Value of name '__flame_*' was not found` ze starszych grafów VFX na `VisualEffect` i `VFXEventAttribute`.
 - **Pomiar czasów ładowania:** zapisuje realne czasy przejść scen do `kino\config\CarXFastLoad\fastload.log` i pokazuje je w **`F4 → CarXFastLoad`**.
@@ -157,7 +186,16 @@ Pomiar na Windows 11, **RTX 4070 SUPER (12 GB VRAM)**, SATA SSD (`D:`), CarX `2.
 | **`10 GB`** | `384 MB` | `24 / 6 ms` | `6144 / 3072` | `16 ms` | `450 s` |
 | **`12 GB+`** | `512 MB` | `32 / 6 ms` | `8192 / 4096` | `20 ms` | `600 s` |
 
-Przy pierwszym uruchomieniu (brak pliku `config.txt`) mod startuje w trybie **`Auto`** i sam dobiera odpowiedni preset pod kartę graficzną.
+Przy pierwszym uruchomieniu (brak pliku `config.txt`) mod startuje w trybie **`Auto`** i sam dobiera profil pod **VRAM i RAM**:
+
+| RAM systemowy | Bezpiecznik Mono Heap | Maks. Unload Cooldown | Maks. GC Cooldown |
+|---|---:|---:|---:|
+| **`4 GB-`** | `1024 MB` (`1.0 GB`) | `60 s` | `30 s` |
+| **`8 GB`** | `1536 MB` (`1.5 GB`) | `120 s` | `45 s` |
+| **`12 GB`** | `1792 MB` (`1.75 GB`) | `180 s` | `45 s` |
+| **`16 GB`** | `2048 MB` (`2.0 GB`) | `300 s` | `60 s` |
+| **`20–24 GB`** | `2816 MB` (`2.75 GB`) | `450 s` | `60 s` |
+| **`32 GB+`** | `3584 MB` (`3.5 GB`) | `600 s` | `60 s` |
 
 ---
 
@@ -208,6 +246,20 @@ Wykluczenie folderu gry ze skanowania realnie zmniejsza narzut przy starcie:
 
 ---
 
-### Uwagi
+### Budowanie ze źródeł
+1. Wymagania: .NET SDK (`net472`), zainstalowany CarX Drift Racing Online, KSL API (`KSL.API.dll`, `0Harmony.dll` z `kino\dev\API`) oraz `maykr.exe` z **własnym** kluczem `.kmc`.
+2. Kompilacja:
+   ```powershell
+   dotnet build CarXFastLoad.csproj -c Release -p:GameDir="D:\SteamLibrary\steamapps\common\CarX Drift Racing Online"
+   ```
+3. Pakowanie własnym kluczem Maykr (**nigdy nie udostępniaj ani nie commituj swojego pliku `*.kmc`!**):
+   ```powershell
+   & "<Folder gry>\kino\dev\maykr.exe" -c "<Folder gry>\kino\dev\CarXFastLoad_maykr.kmc" -i "build\Release\CarXFastLoad.dll" -o "<Folder gry>\kino\mods"
+   ```
+
+---
+
+### Uwagi i podziękowania
+- Zbudowane dla [KSL](https://github.com/trbflxr/ksl) / [Kino](https://github.com/trbflxr/kino) autorstwa **trbflxr**.
 - Mod nie podnosi bezpośrednio średnich FPS na trasie — skupia się na **czasach ładowania**, **szybkości uploadu tekstur**, **wycinaniu spamu w logach** oraz **ograniczeniu mikrościnek z GC/Unload**.
 - Nie modyfikuje żadnych plików gry na dysku.
