@@ -1,6 +1,6 @@
 # CarXFastLoad
 
-**KSL mod (plus optional early KSL Extension) that speeds up scene loading, reduces micro-stutters, and removes Unity 6 VFX log spam in CarX Drift Racing Online (Unity `6000.3.x`).**
+**KSL mod (plus optional early KSL Extension) that speeds up scene loading, reduces micro-stutters, and removes Unity 6 VFX log spam in CarX Drift Racing Online (DRO1) (Unity `6000.3.x`).**
 
 [English](#-english) | [Polski](#-polski)
 
