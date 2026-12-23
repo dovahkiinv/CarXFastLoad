@@ -4,7 +4,7 @@
 
 # CarXFastLoad
 
-**KSL mod (plus optional early KSL Extension) that speeds up scene loading, reduces micro-stutters, and removes Unity 6 VFX log spam in CarX Drift Racing Online (Unity `6000.3.x`).**
+**KSL mod (plus optional early KSL Extension) that speeds up scene loading, reduces micro-stutters, and removes Unity 6 VFX log spam in CarX Drift Racing Online (DRO1) (Unity `6000.3.x`).**
 
 [English](#-english) | [Polski](#-polski)
 
@@ -115,19 +115,6 @@ Adding the game folder to exclusions significantly reduces scanning overhead dur
 
 #### 4. Move the Game to an NVMe SSD (Biggest Cold-Start Gain)
 - Moving CarX from a SATA SSD to an NVMe SSD via **Steam → Properties → Installed Files → Move install folder** provides the largest improvement for cold-start loading of all 20,650 bundles.
-
----
-
-### Building from Source
-1. Requirements: .NET SDK (targets `net472`), CarX Drift Racing Online installed, KSL API (`KSL.API.dll`, `0Harmony.dll` from your KSL dev folder `kino\dev\API`), and `maykr.exe` with your own `.kmc` key.
-2. Build:
-   ```powershell
-   dotnet build CarXFastLoad.csproj -c Release -p:GameDir="D:\SteamLibrary\steamapps\common\CarX Drift Racing Online"
-   ```
-3. Pack using your own KSL Maykr key (`*.kmc` — **never share or commit your `.kmc` key!**):
-   ```powershell
-   & "<CarX Folder>\kino\dev\maykr.exe" -c "<CarX Folder>\kino\dev\CarXFastLoad_maykr.kmc" -i "build\Release\CarXFastLoad.dll" -o "<CarX Folder>\kino\mods"
-   ```
 
 ---
 
@@ -244,18 +231,6 @@ Wykluczenie folderu gry ze skanowania realnie zmniejsza narzut przy starcie:
 #### 4. Przeniesienie gry na dysk NVMe SSD (największy skok na starcie)
 - Przeniesienie gry przez **Steam → Właściwości → Zainstalowane pliki → Przenieś folder instalacyjny** z SATA SSD na NVMe SSD daje największe przyspieszenie zimnego startu wszystkich `20 650` plików Addressables.
 
----
-
-### Budowanie ze źródeł
-1. Wymagania: .NET SDK (`net472`), zainstalowany CarX Drift Racing Online, KSL API (`KSL.API.dll`, `0Harmony.dll` z `kino\dev\API`) oraz `maykr.exe` z **własnym** kluczem `.kmc`.
-2. Kompilacja:
-   ```powershell
-   dotnet build CarXFastLoad.csproj -c Release -p:GameDir="D:\SteamLibrary\steamapps\common\CarX Drift Racing Online"
-   ```
-3. Pakowanie własnym kluczem Maykr (**nigdy nie udostępniaj ani nie commituj swojego pliku `*.kmc`!**):
-   ```powershell
-   & "<Folder gry>\kino\dev\maykr.exe" -c "<Folder gry>\kino\dev\CarXFastLoad_maykr.kmc" -i "build\Release\CarXFastLoad.dll" -o "<Folder gry>\kino\mods"
-   ```
 
 ---
 
